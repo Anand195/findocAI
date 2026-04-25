@@ -1,0 +1,26 @@
+version: "3.9"
+
+# Optional: run the backend + frontend in Docker.
+# The Falcon model server should be started separately (requires GPU access).
+# Point FALCON_SERVER_URL to your running Falcon server.
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - FALCON_SERVER_URL=${FALCON_SERVER_URL:-http://host.docker.internal:7680}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "8501:8501"
+    depends_on:
+      - backend
+    restart: unless-stopped
